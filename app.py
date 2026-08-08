@@ -1,49 +1,41 @@
-from flask import *
+from flask import Flask, render_template, request, redirect
 
 from models.cliente import Cliente
 from models.persona import Persona
 from models.viewPersona import viewPersona
 
-from controllers.cliente_controller import insertar_cliente
+from controllers.cliente_controller import (
+    insertar_cliente,
+    buscar_cliente,
+    actualizar_cliente,
+    eliminar_cliente
+)
 from controllers.listar_controller import listarclientes, listarpersonas
 from controllers.persona_controller import insertar_persona
 
-app=Flask(__name__)
+import os
+import webbrowser
+from threading import Timer
+
+app = Flask(__name__)
 
 @app.route("/")
-
 def inicio():
-
     personas = listarpersonas()
-    return render_template(
-        "index.html",
-        personas=personas
-    )
-
-def inicio():
-
-    clientes = listarclientes()
-    return render_template(
-        "index.html",
-        clientes=clientes
-    )
+    return render_template("index.html", personas=personas)
 
 @app.route("/clientes")
 def client():
     clientes = listarclientes()
-    return render_template(
-        "clientes.html",
-        clientes=clientes
-    )
+    return render_template("clientes.html", clientes=clientes)
 
 @app.route("/nuevo")
 def nuevo():
     return render_template("insertar.html")
 
-@app.route("/guardar",methods=["POST"])
-
+@app.route("/guardar", methods=["POST"])
 def guardar():
-    persona=Persona(
+    persona = Persona(
         request.form.get("tipo_persona"),
         request.form.get("nombres"),
         request.form.get("apaterno"),
@@ -57,54 +49,41 @@ def guardar():
         request.form.get("id_nacionalidad"),
         request.form.get("estado")
     )
-
     insertar_persona(persona)
     return redirect("/")
 
-app.run(debug=True)
-
 @app.route("/editar/<int:id>")
-
 def editar(id):
-
     persona = buscar_cliente(id)
+    return render_template("editar.html", persona=persona)
 
-    return render_template(
-
-        "editar.html",
-
-        persona=cliente
-
-    )
-
-@app.route(
-
-"/actualizar",
-
-methods=["POST"]
-
-)
-
+@app.route("/actualizar", methods=["POST"])
 def actualizar():
-
     actualizar_cliente(
-
         request.form["id"],
-
         request.form["nombre"],
-
         request.form["apellido"],
-
         request.form["documento"]
-
     )
-
     return redirect("/")
 
 @app.route("/eliminar/<int:id>")
-
 def eliminar(id):
-
     eliminar_cliente(id)
-
     return redirect("/")
+
+def abrir_navegador():
+    webbrowser.open("http://127.0.0.1:5000")
+
+if __name__ == "__main__":
+    if os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+        Timer(1, abrir_navegador).start()
+    app.run(debug=True)
+
+
+    import os
+
+if __name__ == "__main__":
+    if os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+        Timer(1, abrir_navegador).start()
+    app.run(debug=True)

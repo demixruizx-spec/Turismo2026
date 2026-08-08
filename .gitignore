@@ -1,13 +1,10 @@
-# Carpetas a restringir 
-
+# Carpetas a restringir
 # Carpeta entorno virtual
 myenv/
-
+venv/
 # Archivo credenciales
 .env
-
 # Temporales
 __pycache__/
-
 # Archivos con extension
 *.pyc
